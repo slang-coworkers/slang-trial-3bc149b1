@@ -5732,10 +5732,11 @@ Decl* Parser::ParseStruct()
     ReadToken("struct");
     FillPosition(rs);
 
-    // The `struct` keyword may optionally be followed by
-    // attributes that appertain to the struct declaration
-    // itself, and not to any variables declared using this
-    // type specifier.
+    // Slang groups attributes with the modifiers that precede `struct`.
+    // HLSL, as accepted by dxc, places struct attributes such as
+    // `[raypayload]` after the keyword, so that form stays valid in HLSL
+    // source. Elsewhere the attributes are still parsed after the error,
+    // so that the rest of the declaration parses normally.
     //
     // TODO: We don't yet correctly associate attributes with
     // a variable decarlation vs. a struct type when a variable
@@ -5743,6 +5744,10 @@ Decl* Parser::ParseStruct()
     //
     if (LookAheadToken(TokenType::LBracket))
     {
+        if (getSourceLanguage() != SourceLanguage::HLSL)
+        {
+            diagnose(Diagnostics::AttributesAfterStructKeyword{.location = tokenReader.peekLoc()});
+        }
         Modifier** modifierLink = &rs->modifiers.first;
         ParseSquareBracketAttributes(this, &modifierLink);
     }

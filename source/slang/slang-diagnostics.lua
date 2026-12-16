@@ -890,6 +890,13 @@ err(
     span { loc = "location", message = "cannot use 'const' as a type modifier" }
 )
 
+err(
+    "attributes-after-struct-keyword",
+    20019,
+    "attributes not allowed after 'struct'",
+    span { loc = "location", message = "attributes must be placed before the 'struct' keyword" }
+)
+
 warning(
     "unintended-empty-statement",
     20101,
